@@ -1,107 +1,107 @@
-from fastapi import FastAPI
+from typing import List
+
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from schemas import User, UserCreate
+from database import get_session
+from models import UserModel, AccountModel, CardModel, NewsModel
 import uvicorn
 
-# Simula a extração de dados (substituindo o GET da API)
-app = FastAPI()
 
-# Retrieve a list of all registered users
-# responseCode = "200", description = "Operation successful"
-@app.get("/api/users")
-async def get_users():
-    """Simulates retrieving all users"""
-    return JSONResponse(content={
-        "message": "Users retrieved successfully",
-        "status": "success",
-        "data": [
-            {"id": 1, "name": "User 1"},
-            {"id": 2, "name": "User 2"}
-        ]
-    })
+app = FastAPI(title="User Management API", version="1.0.0", description="API para gerenciamento de usuários, contas e cartões")
 
-# Retrieve a specific user by ID
-# responseCode = "200", description = "Operation successful"),
-# responseCode = "404", description = "User not found")
-@app.get("/api/users/{user_id}")
-async def get_user(user_id: int):
-    """Simulates retrieving a specific user"""
-    return JSONResponse(content={
-        "message": "User retrieved successfully",
-        "status": "success",
-        "data": {"id": user_id, "name": f"User {user_id}"}
-    })
 
-# Crie um novo usuário e retorne os dados do usuário criado.
-# responseCode = "201", description = "User created successfully"),
-# responseCode = "404", description = "Invalid user data")
-@app.post("/api/users")
-async def create_user(user: dict):
-    """Simulates user creation"""
-    return JSONResponse(content={
-        "status": "success",
-        "data": user
-    })
+@app.get("/users/", response_model=List[User])
+async def get_all_users(session: AsyncSession = Depends(get_session)):
+    """Retorna todos os usuários do banco"""
+    result = await session.execute(select(UserModel).options(selectinload(UserModel.account), selectinload(UserModel.card)))
+    users = result.scalars().all()
+    return users
 
-# Atualizar os dados de um usuário existente com base em seu ID.
-# responseCode = "204", description = "User updated successfully"
-# responseCode = "404", description = "User not found"
-# responseCode = "422", description = "Invalid user data provided"
-@app.put("/api/users/{user_id}")
-async def update_user(user_id: int, user: dict):
-    """Simulates user update"""
-    return JSONResponse(content={
-        "status": "success",
-        "data": {**user, "id": user_id}
-    })
 
-# Delete an existing user based on its ID
-# responseCode = "200", description = "User deleted successfully"
-# responseCode = "404", description = "User not found"
-@app.delete("/api/users/{user_id}")
-async def delete_user(user_id: int):
-    """Simulates user deletion"""
-    return JSONResponse(content={
-        "status": "success",
-        "data": {"id": user_id}
-    })
+@app.get("/users/{user_id}", response_model=User)
+async def get_user(user_id: int, session: AsyncSession = Depends(get_session)):
+    """Retorna um usuário específico por ID"""
+    result = await session.execute(
+        select(UserModel).where(UserModel.id == user_id).options(selectinload(UserModel.account), selectinload(UserModel.card))
+    )
+    user = result.scalars().first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+
+@app.post("/users/", status_code=201, response_model=User)
+async def create_user(user: UserCreate, session: AsyncSession = Depends(get_session)):
+    """Cria um novo usuário com conta e cartão no banco"""
+    user_obj = UserModel(name=user.name)
+
+    # Se houver dados de conta no JSON, cria o objeto AccountModel
+    if user.account:
+        user_obj.account = AccountModel(
+            number=user.account.number,
+            agency=user.account.agency,
+            balance=user.account.balance,
+            limit=user.account.limit
+        )
+        
+    # Se houver dados de cartão no JSON, cria o objeto CardModel
+    if user.card:
+        user_obj.card = CardModel(
+            number=user.card.number,
+            limit=user.card.limit
+        )
+    
+    session.add(user_obj)
+    await session.commit()
+
+    result = await session.execute(select(UserModel).where(UserModel.id == user_obj.id).options(selectinload(UserModel.account), selectinload(UserModel.card)))
+    return result.scalars().first()
+
+
+@app.put("/users/{user_id}", response_model=User)
+async def update_user(user_id: int, user: UserCreate, session: AsyncSession = Depends(get_session)):
+    """Atualiza um usuário existente no banco"""
+
+    result = await session.execute(select(UserModel).where(UserModel.id == user_id).options(selectinload(UserModel.news)))
+    user_obj = result.scalars().first()
+
+    if not user_obj:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user_obj.name = user.name
+
+    user_obj.news = [NewsModel(description=n.description, icon=n.icon) for n in user.news]
+   
+    session.add(user_obj)
+    await session.commit()
+    await session.refresh(user_obj)
+    return user_obj
+
+
+@app.delete("/users/{user_id}")
+async def delete_user(user_id: int, session: AsyncSession = Depends(get_session)):
+    """Deleta um usuário do banco"""
+    result = await session.execute(select(UserModel).where(UserModel.id == user_id))
+    user_obj = result.scalars().first()
+    if not user_obj:
+        raise HTTPException(status_code=404, detail="User not found")
+    await session.delete(user_obj)
+    await session.commit()
+    return JSONResponse(status_code=200, content={"status": "success", "id": user_id})
+
+
+@app.get("/teste-json")
+async def manual_json():
+    return JSONResponse(
+        status_code=200, 
+        content={"mensagem": "Conexão com o banco dados.db ok!", "status": "sucesso"}
+    )
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
-
-
-    # class Account:
-    #     """Represents a user account"""
-    #     def __init__(self, id: int, balance: float, limit: float):
-    #         self.id = id
-    #         self.balance = balance
-    #         self.limit = limit
-
-    # class Feature:
-    #     """Represents a user feature"""
-    #     def __init__(self, id: int, name: str, description: str):
-    #         self.id = id
-    #         self.name = name
-    #         self.description = description
-
-    # class Card:
-    #     """Represents a user card"""
-    #     def __init__(self, id: int, number: str, limit: float):
-    #         self.id = id
-    #         self.number = number
-    #         self.limit = limit
-
-    # class News:
-    #     """Represents news for a user"""
-    #     def __init__(self, id: int, title: str, description: str):
-    #         self.id = id
-    #         self.title = title
-    #         self.description = description
-
-    # class User:
-    #     """Represents a user with account, features, card, and news"""
-    #     def __init__(self, name: str, account: Account, features: list[Feature], card: Card, news: list[News]):
-    #         self.name = name
-    #         self.account = account
-    #         self.features = features
-    #         self.card = card
-    #         self.news = news

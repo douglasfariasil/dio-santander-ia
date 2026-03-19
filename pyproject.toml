@@ -6,4 +6,29 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi[standard]>=0.135.1",
+    "uvicorn[standard]>=0.18.3",
+    "pydantic>=1.10.7",
+    "sqlalchemy>=2.0.48",
+    "pydantic-settings>=2.13.1",
+    "aiosqlite>=0.22.1",
+    "google-generativeai>=0.8.6",
+    "pandas>=3.0.1",
+    "requests>=2.32.5",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+ "pytest-cov>=7.0.0",
+]
+lint = [
+    "ruff>=0.15.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = "."
+addopts = "-p no:warnings"
+
+[tool.testenv]
+test = "pytest -s -x --cov=dio_santander -vv"
+pytest_cov = "pytest --cov=dio_santander"
