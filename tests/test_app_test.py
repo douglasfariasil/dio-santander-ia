@@ -23,7 +23,14 @@ def test_get_user():
 
 
 def test_update_user():
-    user_data = {"name": "Updated User"}
+    # Payload completo para passar na validação Pydantic (evitar 422) e testar o 404
+    user_data = {
+        "id": 1,
+        "name": "Updated User",
+        "account": None,
+        "card": None,
+        "news": []
+    }
     response = client.put("/users/1", json=user_data)
     assert response.status_code == 404
 
