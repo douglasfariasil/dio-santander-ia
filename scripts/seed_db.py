@@ -2,8 +2,11 @@ import asyncio
 import os
 import sys
 
-from database import init_db, get_session
-from models import UserModel, AccountModel, CardModel
+# Adiciona a raiz do projeto ao sys.path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from app.database import init_db, get_session
+from app.models import UserModel
 
 from sqlalchemy import text
 
@@ -18,19 +21,19 @@ async def seed():
     await init_db()
     async for session in get_session():
         # limpa tabelas (apenas para desenvolvimento)
+        await session.execute(text('DELETE FROM news'))
         await session.execute(text('DELETE FROM cards'))
         await session.execute(text('DELETE FROM accounts'))
         await session.execute(text('DELETE FROM users'))
+
         # insere dados de exemplo
-        u1 = UserModel(name='Devweekerson')
-        u1.account = AccountModel(number='01.097954-4', agency='2030', balance=624.12, limit=1000.0)
-        u1.card = CardModel(number='xxxx xxxx xxxx 1111', limit=2000.0)
+        u1 = UserModel(id=1, name='Devweekerson')
+        u2 = UserModel(id=2, name='Hudson')
+        u3 = UserModel(id=3, name='Mônica')
 
-        u2 = UserModel(name='User 2')
-
-        session.add_all([u1, u2])
+        session.add_all([u1, u2, u3])
         await session.commit()
-        print('Seed concluído')
+        print('✅ Banco resetado! IDs criados: 1, 2 e 3.')
         break
 
 

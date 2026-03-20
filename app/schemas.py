@@ -48,10 +48,3 @@ class User(UserBase):
 
     class Config:
         from_attributes = True
-
-
-# in-memory "database" para simulação
-USERS: List[User] = [
-    User(id=1, name="User 1"),
-    User(id=2, name="User 2"),
-]

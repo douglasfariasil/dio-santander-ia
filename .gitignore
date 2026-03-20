@@ -8,3 +8,24 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Ambientes Virtuais (Pasta de pacotes)
+.venv/
+__pycache__/
+*.pyc
+
+# Banco de Dados Local
+*.db
+*.sqlite3
+
+# Arquivos de Configuração e Segredos
+.env
+.python-version
+
+# Logs e IDEs
+.vscode/
+.idea/
+*.log
+
+# Arquivos de dados (Opcional: se o CSV for apenas para teste)
+# SDW2023.csv
