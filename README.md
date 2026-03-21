@@ -56,6 +56,7 @@ uv run fastapi dev app/main.py
 Em outro terminal, execute o fluxo completo:
 
 # Limpa o banco e roda o processo de IA
+
 uv run python -m scripts.seed_db && uv run python scripts/pipeline_etl.py
 
 4. Resultados
@@ -73,3 +74,7 @@ Desenvolvido por Douglas Faria
 ## 📁 Estrutura do Projeto Pipeline ETL Web Dashboard
 
 ![Descrição da Imagem](assets/img/IMG3.png)
+
+### Agora com a mensagem
+
+![Descrição da Imagem](assets/img/IMG4.png)

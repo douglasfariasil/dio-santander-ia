@@ -3,7 +3,6 @@ import requests
 from requests.exceptions import Timeout
 from dotenv import load_dotenv
 from google import genai
-import google.generativeai as genai
 import os
 
 
@@ -11,12 +10,18 @@ import os
 API_URL = "http://127.0.0.1:8000"  # Fastapi local
 # Obtenha sua chave gratuita em: https://aistudio.google.com/app/apikey
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 load_dotenv() # Carrega o arquivo .env
 api_key = os.getenv("GEMINI_API_KEY")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
+if not api_key or api_key == "GEMINI_API_KEY":
+    print("❌ ERRO: Chave API não encontrada! Verifique seu arquivo .env ou o export.")
+    exit(1)
+else:
+    # Mostra só os 4 primeiros dígitos para segurança
+    print(f"🔑 Chave detectada (iniciando com: {api_key[:4]}...)")
 
-genai.configure(api_key="GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
 
 
 # --- EXTRACT ---
@@ -50,7 +55,7 @@ def transform(users):
     """Envia o nome do usuário para o Gemini e gera a mensagem de marketing."""
     print(" --- Etapa: TRANFORM ---")
 
-    model = genai.GenerativeModel('models/gemini-1.5-flash-latest')
+    # model = genai.GenerativeModel('models/gemini-1.5-flash-latest')
 
     for user in users:
         print(f"Gerando mensagem para: {user['name']}...")
@@ -60,8 +65,11 @@ def transform(users):
         )
 
         try:
-            response = model.generate_content(prompt)
-            news_content = response.text.strip()
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+            )
+            news_content = response.text.strip() if response.text else "Invista no seu futuro hoje!"
 
             user['news'] = [
                 {

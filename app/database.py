@@ -7,7 +7,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{BASE_DIR}/dados.db")
+DATABASE_URL = f"sqlite+aiosqlite:///{BASE_DIR}/dados.db"
 
 
 engine: AsyncEngine = create_async_engine(DATABASE_URL, echo=False, future=True)
