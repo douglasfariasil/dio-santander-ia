@@ -30,7 +30,7 @@ Banco de Dados: SQLAlchemy + aiosqlite
 
 Gerenciador de Pacotes: uv (Astral)
 
-IA: Google Gemini 1.5 Flash
+IA: Google Gemini 2.5 Flash
 
 Frontend: Jinja2 Templates + HTML/CSS
 
