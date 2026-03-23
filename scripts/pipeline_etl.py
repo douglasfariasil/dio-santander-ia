@@ -12,7 +12,7 @@ API_URL = "http://127.0.0.1:8000"  # Fastapi local
 
 load_dotenv() # Carrega o arquivo .env
 api_key = os.getenv("GEMINI_API_KEY")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
 
 if not api_key or api_key == "GEMINI_API_KEY":
     print("❌ ERRO: Chave API não encontrada! Verifique seu arquivo .env ou o export.")
@@ -54,8 +54,6 @@ def extract():
 def transform(users):
     """Envia o nome do usuário para o Gemini e gera a mensagem de marketing."""
     print(" --- Etapa: TRANFORM ---")
-
-    # model = genai.GenerativeModel('models/gemini-1.5-flash-latest')
 
     for user in users:
         print(f"Gerando mensagem para: {user['name']}...")
